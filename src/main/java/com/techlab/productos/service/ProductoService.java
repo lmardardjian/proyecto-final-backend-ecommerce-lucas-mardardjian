@@ -1,0 +1,59 @@
+package com.techlab.productos.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.techlab.excepciones.ProductoNoEncontradoException;
+import com.techlab.productos.model.Producto;
+import com.techlab.productos.repository.ProductoRepository;
+
+// Lógica de productos: lo que en la preentrega hacía GestorProductos,
+// pero guardando en MySQL a través del repository.
+@Service
+public class ProductoService {
+
+    private final ProductoRepository productoRepository;
+
+    // Spring pasa el repository solo (inyección por constructor).
+    public ProductoService(ProductoRepository productoRepository) {
+        this.productoRepository = productoRepository;
+    }
+
+    public List<Producto> listar() {
+        return productoRepository.findAll();
+    }
+
+    public Producto buscarPorId(Integer id) {
+        return productoRepository.findById(id)
+                .orElseThrow(() -> new ProductoNoEncontradoException(
+                        "No existe un producto con ID " + id + "."));
+    }
+
+    // Devuelve los productos cuyo nombre contiene el texto (lista vacía si no hay ninguno).
+    public List<Producto> buscarPorNombre(String nombre) {
+        return productoRepository.findByNombreContainingIgnoreCase(nombre.trim());
+    }
+
+    public Producto crear(Producto producto) {
+        return productoRepository.save(producto);
+    }
+
+    // Se busca el producto que ya existe y se le cambian los datos con los setters,
+    // así se aplican las validaciones y no se puede pisar el id.
+    public Producto actualizar(Integer id, Producto datos) {
+        Producto existente = buscarPorId(id);
+        existente.setNombre(datos.getNombre());
+        existente.setDescripcion(datos.getDescripcion());
+        existente.setPrecio(datos.getPrecio());
+        existente.setStock(datos.getStock());
+        existente.setImagenUrl(datos.getImagenUrl());
+        return productoRepository.save(existente);
+    }
+
+    public void eliminar(Integer id) {
+        // Si no existe, buscarPorId lanza la excepción.
+        Producto existente = buscarPorId(id);
+        productoRepository.delete(existente);
+    }
+}
