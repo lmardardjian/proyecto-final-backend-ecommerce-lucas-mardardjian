@@ -14,10 +14,17 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class ManejadorGlobalExcepciones {
 
-    // 404: se pidió un producto que no existe.
-    @ExceptionHandler(ProductoNoEncontradoException.class)
-    public ResponseEntity<ErrorRespuesta> productoNoEncontrado(ProductoNoEncontradoException e) {
+    // 404: se pidió algo que no existe. Atrapa a todas las subclases
+    // (ProductoNoEncontradoException, CategoriaNoEncontradaException, ...).
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorRespuesta> recursoNoEncontrado(RecursoNoEncontradoException e) {
         return responder(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    // 400: un pedido pide más unidades de las que hay en stock.
+    @ExceptionHandler(StockInsuficienteException.class)
+    public ResponseEntity<ErrorRespuesta> stockInsuficiente(StockInsuficienteException e) {
+        return responder(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     // 400: falló alguna validación de @Valid (nombre vacío, precio negativo, etc.).
