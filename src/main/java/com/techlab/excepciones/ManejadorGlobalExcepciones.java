@@ -8,6 +8,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 
 // Atrapa las excepciones que salen de cualquier controller y las convierte
 // en una respuesta con el código HTTP correcto y un JSON {codigo, mensaje, fecha}.
@@ -59,6 +61,19 @@ public class ManejadorGlobalExcepciones {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorRespuesta> argumentoInvalido(IllegalArgumentException e) {
         return responder(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+
+    // 404: la ruta no existe (por ejemplo /api/productoss).
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorRespuesta> rutaInexistente(NoResourceFoundException e) {
+        return responder(HttpStatus.NOT_FOUND, "La ruta /" + e.getResourcePath() + " no existe.");
+    }
+
+    // 405: la ruta existe pero no acepta ese método (por ejemplo DELETE /api/productos).
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorRespuesta> metodoNoPermitido(HttpRequestMethodNotSupportedException e) {
+        return responder(HttpStatus.METHOD_NOT_ALLOWED,
+                "El método " + e.getMethod() + " no está permitido en esta ruta.");
     }
 
     // 500: cualquier otro error. No se muestra el detalle interno al cliente.

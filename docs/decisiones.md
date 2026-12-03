@@ -19,7 +19,8 @@ Notas para el README y la presentación.
   | `#2B2B2B` gris oscuro | Texto común (el dorado sobre crema no se lee) |
 
 - **Tipografías:** Cinzel (títulos) y Lato (texto), de Google Fonts.
-- **Imágenes:** tapas en la carpeta `img/` del front o URL directa de Open Library; en la base se guarda solo la URL (`imagenUrl`).
+- **Imágenes:** en la base se guarda solo la URL (`imagenUrl`). Los libros de ejemplo no tienen
+  tapa cargada: el front muestra una imagen por defecto. Desde Administración se puede cargar la URL.
 
 ## 2. Paquetes: capas dentro de cada tema
 
@@ -28,7 +29,8 @@ com.techlab
 ├── productos   (controller, service, repository, model)  Producto, Categoria
 ├── pedidos     (controller, service, repository, model)  Pedido, LineaPedido, EstadoPedido
 ├── usuarios    (controller, service, repository, model)  Usuario
-└── excepciones  excepciones propias y manejador global
+├── excepciones  excepciones propias y manejador global
+└── configuracion  CORS y carga de datos iniciales
 ```
 
 **Por qué:** la consigna pide los paquetes `com.techlab.productos`, `com.techlab.pedidos` y
@@ -37,14 +39,18 @@ y `model`. Poniendo las capas dentro de cada tema se cumplen las dos cosas sin f
 y todo lo de un mismo tema queda junto.
 
 **Consecuencia:** hay imports entre temas (por ejemplo, `PedidoService` usa
-`ProductoRepository` para validar y descontar stock).
+`ProductoService` y `UsuarioService`, y el historial `GET /api/usuarios/{id}/pedidos` está en
+`UsuarioController` pero lo resuelve `PedidoService`).
+
+`configuracion` no es un tema del negocio: agrupa la configuración de CORS y la clase que carga
+los datos de ejemplo al arrancar.
 
 ## 3. Alcance
 
 - **Se hace:** CRUD de productos, categorías, usuarios mínimos (sin login), pedidos con líneas,
   validación y descuento de stock, estados del pedido, historial por usuario e integración con el front.
 - **Opcional, solo si sobra tiempo:** alertas de stock mínimo, administración de usuarios,
-  herencia de Producto y Swagger.
+  herencia de Producto y Swagger. Se sumó un opcional chico: cancelar un pedido devuelve el stock.
 
 ## Otros acuerdos
 
@@ -53,5 +59,10 @@ y todo lo de un mismo tema queda junto.
   `categoriaId`, `imagenUrl`, `stock`; para pedidos, `usuarioId` e `itemsPedido` (`productoId`, `cantidad`).
 - `descripcion` puede venir vacía.
 - Los errores devuelven un JSON con el campo `mensaje` (el front lo muestra al usuario).
-- Hasta que exista login, el front hace los pedidos con el usuario de **ID 1**.
+- Hasta que exista login, el front hace los pedidos con el usuario de **ID 1**, que la API crea
+  al arrancar (`DatosIniciales`).
+- Los IDs y las cantidades son `int` y los precios `double`, como pide la consigna (los IDs se
+  declaran `Integer` porque un objeto que todavía no se guardó no tiene ID).
+- Los nombres de producto se guardan como se escriben (se quitó `formatearNombreProducto` de la
+  preentrega, que rompía títulos como "Gol 1: ¡Nace un gran equipo!").
 - La contraseña de MySQL no se sube: `application.properties` la lee de la variable de entorno `DB_PASSWORD`.
