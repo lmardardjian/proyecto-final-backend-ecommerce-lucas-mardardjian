@@ -1,0 +1,137 @@
+{
+  "info": {
+    "name": "Librería Constantinopla - API",
+    "description": "Peticiones de la API REST de Librería Constantinopla (Spring Boot + MySQL).\n\nAntes de usarla: arrancar la API (mvnw spring-boot:run). La URL base está en la variable baseUrl de la colección.\n\nOrden sugerido en la carpeta Productos: 'Crear producto' guarda el id creado en la variable productoId, que usan 'Ver detalle', 'Actualizar' y 'Eliminar'.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "productoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Productos",
+      "item": [
+        {
+          "name": "Crear producto (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "const producto = pm.response.json();",
+                  "pm.collectionVariables.set('productoId', producto.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Harry descubre que es mago y entra a Hogwarts.\",\n  \"precio\": 18500,\n  \"stock\": 10,\n  \"imagenUrl\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Listar productos (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/productos" }
+        },
+        {
+          "name": "Buscar por nombre (200)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/productos/buscar?nombre=potter",
+              "host": ["{{baseUrl}}"],
+              "path": ["productos", "buscar"],
+              "query": [{ "key": "nombre", "value": "potter" }]
+            }
+          }
+        },
+        {
+          "name": "Ver detalle (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/productos/{{productoId}}" }
+        },
+        {
+          "name": "Actualizar producto (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Primer libro de la saga.\",\n  \"precio\": 19000,\n  \"stock\": 8,\n  \"imagenUrl\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Eliminar producto (204)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/productos/{{productoId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Errores de productos",
+      "item": [
+        {
+          "name": "ID inexistente (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/productos/999" }
+        },
+        {
+          "name": "ID que no es número (400)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/productos/abc" }
+        },
+        {
+          "name": "Precio negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emma\",\n  \"descripcion\": \"\",\n  \"precio\": -5,\n  \"stock\": 3,\n  \"imagenUrl\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Nombre vacío (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"   \",\n  \"descripcion\": \"\",\n  \"precio\": 15000,\n  \"stock\": 3,\n  \"imagenUrl\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Stock negativo (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emma\",\n  \"descripcion\": \"\",\n  \"precio\": 15000,\n  \"stock\": -1,\n  \"imagenUrl\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "JSON mal escrito (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000\n" },
+            "url": "{{baseUrl}}/productos"
+          }
+        }
+      ]
+    }
+  ]
+}
