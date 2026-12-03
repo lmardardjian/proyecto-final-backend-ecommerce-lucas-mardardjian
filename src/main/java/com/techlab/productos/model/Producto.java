@@ -130,13 +130,11 @@ public class Producto {
     // (Jackson llama a los setters antes de @Valid, así que si tiraran una
     // excepción el usuario recibiría un mensaje genérico en vez del nuestro.)
 
+    // El nombre se guarda como se escribió (los títulos de libros tienen sus propias
+    // mayúsculas): solo se sacan los espacios de más al principio, al final y entre palabras.
+    // Si viene vacío o null queda así, para que @NotBlank lo rechace con su mensaje.
     public void setNombre(String n) {
-        // Si viene vacío se guarda tal cual, para que @NotBlank lo rechace con su mensaje.
-        if (n == null || n.isBlank()) {
-            this.nombre = n;
-        } else {
-            this.nombre = formatearNombreProducto(n);
-        }
+        this.nombre = (n == null) ? null : n.trim().replaceAll("\\s+", " ");
     }
 
     public void setDescripcion(String descripcion) {
@@ -163,29 +161,6 @@ public class Producto {
 
     public void setCategoriaId(Integer categoriaId) {
         this.categoriaId = categoriaId;
-    }
-
-    // Métodos
-
-    public static String formatearNombreProducto(String nombre) {
-        nombre = nombre.trim().toLowerCase();
-        // Dividimos en palabras
-        String[] palabras = nombre.split(" ");
-        StringBuilder sb = new StringBuilder();
-
-        for (int i = 0; i < palabras.length; i++) {
-
-            if (!palabras[i].isEmpty()) {
-                String primeraLetra = palabras[i].substring(0, 1).toUpperCase();
-                String resto = palabras[i].substring(1);
-                sb.append(primeraLetra).append(resto);
-
-                if (i < palabras.length - 1) {
-                    sb.append(" ");
-                }
-            }
-        }
-        return sb.toString();
     }
 
     // Sobrescribe el toString() heredado de Object para mostrar el producto de
