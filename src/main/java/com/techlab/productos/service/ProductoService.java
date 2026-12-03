@@ -14,10 +14,12 @@ import com.techlab.productos.repository.ProductoRepository;
 public class ProductoService {
 
     private final ProductoRepository productoRepository;
+    private final CategoriaService categoriaService;
 
-    // Spring pasa el repository solo (inyección por constructor).
-    public ProductoService(ProductoRepository productoRepository) {
+    // Spring pasa el repository y el service de categorías solo (inyección por constructor).
+    public ProductoService(ProductoRepository productoRepository, CategoriaService categoriaService) {
         this.productoRepository = productoRepository;
+        this.categoriaService = categoriaService;
     }
 
     public List<Producto> listar() {
@@ -35,7 +37,9 @@ public class ProductoService {
         return productoRepository.findByNombreContainingIgnoreCase(nombre.trim());
     }
 
+    // El JSON trae "categoriaId": se busca esa categoría (404 si no existe) y se asigna.
     public Producto crear(Producto producto) {
+        producto.setCategoria(categoriaService.buscarPorId(producto.getCategoriaId()));
         return productoRepository.save(producto);
     }
 
@@ -48,6 +52,7 @@ public class ProductoService {
         existente.setPrecio(datos.getPrecio());
         existente.setStock(datos.getStock());
         existente.setImagenUrl(datos.getImagenUrl());
+        existente.setCategoria(categoriaService.buscarPorId(datos.getCategoriaId()));
         return productoRepository.save(existente);
     }
 

@@ -1,14 +1,58 @@
 {
   "info": {
     "name": "Librería Constantinopla - API",
-    "description": "Peticiones de la API REST de Librería Constantinopla (Spring Boot + MySQL).\n\nAntes de usarla: arrancar la API (mvnw spring-boot:run). La URL base está en la variable baseUrl de la colección.\n\nOrden sugerido en la carpeta Productos: 'Crear producto' guarda el id creado en la variable productoId, que usan 'Ver detalle', 'Actualizar' y 'Eliminar'.",
+    "description": "Peticiones de la API REST de Librería Constantinopla (Spring Boot + MySQL).\n\nAntes de usarla: arrancar la API (mvnw spring-boot:run). La URL base está en la variable baseUrl de la colección.\n\nConviene ejecutarla en orden (Run collection): 'Crear categoría' guarda su id en categoriaId y 'Crear producto' guarda el suyo en productoId; las peticiones siguientes usan esas variables. La carpeta 'Bajas' borra lo creado al final.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "categoriaId", "value": "1" },
     { "key": "productoId", "value": "1" }
   ],
   "item": [
+    {
+      "name": "Categorías",
+      "item": [
+        {
+          "name": "Crear categoría (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('categoriaId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sagas fantásticas\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "Listar categorías (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias" }
+        },
+        {
+          "name": "Ver categoría (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/{{categoriaId}}" }
+        },
+        {
+          "name": "Actualizar categoría (200)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sagas de fantasía\"\n}" },
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}"
+          }
+        }
+      ]
+    },
     {
       "name": "Productos",
       "item": [
@@ -21,8 +65,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Responde 201', () => pm.response.to.have.status(201));",
-                  "const producto = pm.response.json();",
-                  "pm.collectionVariables.set('productoId', producto.id);"
+                  "pm.collectionVariables.set('productoId', pm.response.json().id);"
                 ]
               }
             }
@@ -32,7 +75,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Harry descubre que es mago y entra a Hogwarts.\",\n  \"precio\": 18500,\n  \"stock\": 10,\n  \"imagenUrl\": \"\"\n}"
+              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Harry descubre que es mago y entra a Hogwarts.\",\n  \"precio\": 18500,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 10\n}"
             },
             "url": "{{baseUrl}}/productos"
           }
@@ -64,22 +107,18 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Primer libro de la saga.\",\n  \"precio\": 19000,\n  \"stock\": 8,\n  \"imagenUrl\": \"\"\n}"
+              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Primer libro de la saga.\",\n  \"precio\": 19000,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 8\n}"
             },
             "url": "{{baseUrl}}/productos/{{productoId}}"
           }
-        },
-        {
-          "name": "Eliminar producto (204)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/productos/{{productoId}}" }
         }
       ]
     },
     {
-      "name": "Errores de productos",
+      "name": "Errores",
       "item": [
         {
-          "name": "ID inexistente (404)",
+          "name": "Producto inexistente (404)",
           "request": { "method": "GET", "url": "{{baseUrl}}/productos/999" }
         },
         {
@@ -91,10 +130,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Emma\",\n  \"descripcion\": \"\",\n  \"precio\": -5,\n  \"stock\": 3,\n  \"imagenUrl\": \"\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": -5,\n  \"categoriaId\": {{categoriaId}},\n  \"stock\": 3\n}" },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -103,10 +139,7 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"   \",\n  \"descripcion\": \"\",\n  \"precio\": 15000,\n  \"stock\": 3,\n  \"imagenUrl\": \"\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"   \",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"stock\": 3\n}" },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -115,10 +148,25 @@
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Emma\",\n  \"descripcion\": \"\",\n  \"precio\": 15000,\n  \"stock\": -1,\n  \"imagenUrl\": \"\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"stock\": -1\n}" },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Producto sin categoría (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"stock\": 3\n}" },
+            "url": "{{baseUrl}}/productos"
+          }
+        },
+        {
+          "name": "Producto con categoría inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"categoriaId\": 999,\n  \"stock\": 3\n}" },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -130,6 +178,45 @@
             "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000\n" },
             "url": "{{baseUrl}}/productos"
           }
+        },
+        {
+          "name": "Categoría inexistente (404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/999" }
+        },
+        {
+          "name": "Categoría con nombre vacío (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "Categoría con nombre repetido (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"SAGAS DE FANTASÍA\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "Eliminar categoría con productos (400)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/categorias/{{categoriaId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Bajas",
+      "item": [
+        {
+          "name": "Eliminar producto (204)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/productos/{{productoId}}" }
+        },
+        {
+          "name": "Eliminar categoría (204)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/categorias/{{categoriaId}}" }
         }
       ]
     }

@@ -1,11 +1,18 @@
 package com.techlab.productos.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -43,16 +50,45 @@ public class Producto {
 
     private String imagenUrl;
 
+    // Relación: muchos productos pertenecen a una categoría.
+    // En la tabla "producto" se guarda como la columna categoria_id (clave foránea).
+    // READ_ONLY: aparece en el JSON de respuesta como {"id": 1, "nombre": "..."},
+    // pero se ignora si viene en el JSON de entrada (para eso está categoriaId).
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "categoria_id", nullable = false)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Categoria categoria;
+
+    // Lo que manda el cliente al crear o editar: "categoriaId": 3 (como en la consigna).
+    // @Transient: no es una columna, solo se usa para buscar la categoría.
+    // WRITE_ONLY: se lee del JSON de entrada pero no se muestra en las respuestas.
+    @Transient
+    @NotNull(message = "La categoría es obligatoria.")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private Integer categoriaId;
+
     // Constructor vacío: lo necesitan JPA (al leer de la base) y Jackson (al leer JSON).
     public Producto() {
     }
 
-    public Producto(String nombre, String descripcion, double precio, int stock, String imagenUrl) {
+    public Producto(String nombre, String descripcion, double precio, int stock, String imagenUrl,
+            Categoria categoria) {
         setNombre(nombre);
         setDescripcion(descripcion);
         setPrecio(precio);
         setStock(stock);
         setImagenUrl(imagenUrl);
+        setCategoria(categoria);
+    }
+
+    // Al leer un producto de la base, categoriaId (que no es columna) queda en null.
+    // Se completa con el id de su categoría para que la validación @NotNull
+    // no falle cuando JPA vuelve a validar el producto al actualizarlo.
+    @PostLoad
+    private void completarCategoriaId() {
+        if (categoria != null) {
+            this.categoriaId = categoria.getId();
+        }
     }
 
     // Getters
@@ -79,6 +115,14 @@ public class Producto {
 
     public String getImagenUrl() {
         return this.imagenUrl;
+    }
+
+    public Categoria getCategoria() {
+        return this.categoria;
+    }
+
+    public Integer getCategoriaId() {
+        return this.categoriaId;
     }
 
     // Setters
@@ -109,6 +153,16 @@ public class Producto {
 
     public void setImagenUrl(String imagenUrl) {
         this.imagenUrl = imagenUrl;
+    }
+
+    // Asigna la categoría y mantiene categoriaId en sincronía.
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+        this.categoriaId = (categoria == null) ? null : categoria.getId();
+    }
+
+    public void setCategoriaId(Integer categoriaId) {
+        this.categoriaId = categoriaId;
     }
 
     // Métodos

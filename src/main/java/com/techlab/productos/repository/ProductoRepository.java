@@ -17,4 +17,8 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
     // findBy + Nombre + Containing (contiene el texto) + IgnoreCase (sin importar mayúsculas).
     // Equivale a: SELECT * FROM producto WHERE LOWER(nombre) LIKE LOWER('%texto%')
     List<Producto> findByNombreContainingIgnoreCase(String nombre);
+
+    // ¿Hay algún producto de esta categoría? Se usa antes de borrar una categoría.
+    // El "_" le indica a Spring que recorra categoria.id (y no un campo "categoriaId").
+    boolean existsByCategoria_Id(Integer categoriaId);
 }
