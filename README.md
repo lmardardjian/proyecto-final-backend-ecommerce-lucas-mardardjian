@@ -65,7 +65,7 @@ Al arrancar con la base vacía, la API carga datos de ejemplo (clase `DatosInici
 
 - El **usuario 1**, que es el que usa el front para hacer los pedidos (todavía no hay login).
 - 4 categorías: Clásicos, Fantasía, Distopía y Deportes.
-- 19 libros. *Alicia en el país de las maravillas* tiene stock 0 y *Harry Potter y las reliquias de la Muerte* stock 2, para poder probar los casos sin stock.
+- 19 libros, con la URL de su tapa en Open Library (salvo *Gol 1*, que no tiene). *Alicia en el país de las maravillas* tiene stock 0 y *Harry Potter y las reliquias de la Muerte* stock 2, para poder probar los casos sin stock.
 
 Si la base ya tiene datos, no carga nada.
 

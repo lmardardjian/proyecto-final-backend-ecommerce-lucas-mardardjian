@@ -19,8 +19,10 @@ Notas para el README y la presentación.
   | `#2B2B2B` gris oscuro | Texto común (el dorado sobre crema no se lee) |
 
 - **Tipografías:** Cinzel (títulos) y Lato (texto), de Google Fonts.
-- **Imágenes:** en la base se guarda solo la URL (`imagenUrl`). Los libros de ejemplo no tienen
-  tapa cargada: el front muestra una imagen por defecto. Desde Administración se puede cargar la URL.
+- **Imágenes:** en la base se guarda solo la URL (`imagenUrl`). Los libros de ejemplo usan tapas
+  de Open Library (`covers.openlibrary.org`), elegidas de ediciones en español cuando las hay.
+  *Gol 1* no tiene tapa en español ahí, así que queda vacío. Si un libro no tiene imagen o el link
+  no carga, el front muestra su propia imagen "Sin tapa". Desde Administración se puede cambiar la URL.
 
 ## 2. Paquetes: capas dentro de cada tema
 
