@@ -1,0 +1,57 @@
+# Decisiones del proyecto (T1)
+
+Notas para el README y la presentación.
+
+## 1. Frontend
+
+- Se usa el **template del curso** (https://github.com/emilianospinoso/proyecto-final-ecommerce), personalizado.
+- Repo del front: https://github.com/lmardardjian/libreria-constantinopla-front
+- **Temática:** librería de clásicos y sagas juveniles.
+- **Nombre:** Librería Constantinopla.
+- **Paleta:**
+
+  | Color | Uso |
+  |---|---|
+  | `#78000C` bordó | Principal: header, footer, títulos y botones |
+  | `#3457D5` azul | Secundario: links |
+  | `#FFD700` dorado | Acento: contador del carrito y bordes decorativos |
+  | `#FDFBD4` crema | Fondo |
+  | `#2B2B2B` gris oscuro | Texto común (el dorado sobre crema no se lee) |
+
+- **Tipografías:** Cinzel (títulos) y Lato (texto), de Google Fonts.
+- **Imágenes:** tapas en la carpeta `img/` del front o URL directa de Open Library; en la base se guarda solo la URL (`imagenUrl`).
+
+## 2. Paquetes: capas dentro de cada tema
+
+```
+com.techlab
+├── productos   (controller, service, repository, model)  Producto, Categoria
+├── pedidos     (controller, service, repository, model)  Pedido, LineaPedido, EstadoPedido
+├── usuarios    (controller, service, repository, model)  Usuario
+└── excepciones  excepciones propias y manejador global
+```
+
+**Por qué:** la consigna pide los paquetes `com.techlab.productos`, `com.techlab.pedidos` y
+`com.techlab.excepciones`, y el checklist pide las capas `controller`, `service`, `repository`
+y `model`. Poniendo las capas dentro de cada tema se cumplen las dos cosas sin forzar ninguna,
+y todo lo de un mismo tema queda junto.
+
+**Consecuencia:** hay imports entre temas (por ejemplo, `PedidoService` usa
+`ProductoRepository` para validar y descontar stock).
+
+## 3. Alcance
+
+- **Se hace:** CRUD de productos, categorías, usuarios mínimos (sin login), pedidos con líneas,
+  validación y descuento de stock, estados del pedido, historial por usuario e integración con el front.
+- **Opcional, solo si sobra tiempo:** alertas de stock mínimo, administración de usuarios,
+  herencia de Producto y Swagger.
+
+## Otros acuerdos
+
+- Las rutas llevan el prefijo **`/api`**, como en la consigna (`GET /api/productos`).
+- Los JSON usan los nombres de campo de la consigna: `nombre`, `descripcion`, `precio`,
+  `categoriaId`, `imagenUrl`, `stock`; para pedidos, `usuarioId` e `itemsPedido` (`productoId`, `cantidad`).
+- `descripcion` puede venir vacía.
+- Los errores devuelven un JSON con el campo `mensaje` (el front lo muestra al usuario).
+- Hasta que exista login, el front hace los pedidos con el usuario de **ID 1**.
+- La contraseña de MySQL no se sube: `application.properties` la lee de la variable de entorno `DB_PASSWORD`.
