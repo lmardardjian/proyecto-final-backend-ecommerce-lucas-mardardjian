@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.techlab.pedidos.model.Pedido;
+import com.techlab.pedidos.service.PedidoService;
 import com.techlab.usuarios.model.Usuario;
 import com.techlab.usuarios.service.UsuarioService;
 
@@ -22,9 +24,18 @@ import jakarta.validation.Valid;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final PedidoService pedidoService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(UsuarioService usuarioService, PedidoService pedidoService) {
         this.usuarioService = usuarioService;
+        this.pedidoService = pedidoService;
+    }
+
+    // GET /api/usuarios/{id}/pedidos  -> 200 con el historial (del más nuevo al más viejo),
+    // o 404 si el usuario no existe. Ruta pedida por la consigna.
+    @GetMapping("/{id}/pedidos")
+    public ResponseEntity<List<Pedido>> historialDePedidos(@PathVariable Integer id) {
+        return ResponseEntity.ok(pedidoService.listarPorUsuario(id));
     }
 
     // GET /api/usuarios  -> 200

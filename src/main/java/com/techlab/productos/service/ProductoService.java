@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import com.techlab.excepciones.ProductoNoEncontradoException;
+import com.techlab.pedidos.repository.LineaPedidoRepository;
 import com.techlab.productos.model.Producto;
 import com.techlab.productos.repository.ProductoRepository;
 
@@ -15,11 +16,14 @@ public class ProductoService {
 
     private final ProductoRepository productoRepository;
     private final CategoriaService categoriaService;
+    private final LineaPedidoRepository lineaPedidoRepository;
 
-    // Spring pasa el repository y el service de categorías solo (inyección por constructor).
-    public ProductoService(ProductoRepository productoRepository, CategoriaService categoriaService) {
+    // Spring pasa las dependencias solo (inyección por constructor).
+    public ProductoService(ProductoRepository productoRepository, CategoriaService categoriaService,
+            LineaPedidoRepository lineaPedidoRepository) {
         this.productoRepository = productoRepository;
         this.categoriaService = categoriaService;
+        this.lineaPedidoRepository = lineaPedidoRepository;
     }
 
     public List<Producto> listar() {
@@ -59,6 +63,11 @@ public class ProductoService {
     public void eliminar(Integer id) {
         // Si no existe, buscarPorId lanza la excepción.
         Producto existente = buscarPorId(id);
+        // Si figura en algún pedido no se borra: el historial perdería ese producto.
+        if (lineaPedidoRepository.existsByProducto_Id(id)) {
+            throw new IllegalArgumentException("No se puede eliminar \"" + existente.getNombre()
+                    + "\" porque figura en pedidos. Podés dejarlo con stock 0.");
+        }
         productoRepository.delete(existente);
     }
 }

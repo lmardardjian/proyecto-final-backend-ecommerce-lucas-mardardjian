@@ -1,13 +1,38 @@
 {
   "info": {
     "name": "Librería Constantinopla - API",
-    "description": "Peticiones de la API REST de Librería Constantinopla (Spring Boot + MySQL).\n\nAntes de usarla: arrancar la API (mvnw spring-boot:run). La URL base está en la variable baseUrl de la colección.\n\nConviene ejecutarla en orden (Run collection): 'Crear categoría' guarda su id en categoriaId y 'Crear producto' guarda el suyo en productoId; las peticiones siguientes usan esas variables. La carpeta 'Bajas' borra lo creado al final.",
+    "description": "Peticiones de la API REST de Librería Constantinopla (Spring Boot + MySQL).\n\nAntes de usarla: arrancar la API (mvnw spring-boot:run). La URL base está en la variable baseUrl.\n\nConviene ejecutarla en orden (Run collection): las peticiones 'Crear ...' guardan el id creado en una variable (categoriaId, productoId, producto2Id, usuarioId, pedidoId, pedido2Id) que usan las siguientes. Cada nombre termina con el código HTTP esperado.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api" },
-    { "key": "categoriaId", "value": "1" },
-    { "key": "productoId", "value": "1" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "categoriaId",
+      "value": "1"
+    },
+    {
+      "key": "productoId",
+      "value": "1"
+    },
+    {
+      "key": "producto2Id",
+      "value": "1"
+    },
+    {
+      "key": "usuarioId",
+      "value": "1"
+    },
+    {
+      "key": "pedidoId",
+      "value": "1"
+    },
+    {
+      "key": "pedido2Id",
+      "value": "1"
+    }
   ],
   "item": [
     {
@@ -15,6 +40,20 @@
       "item": [
         {
           "name": "Crear categoría (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sagas fantásticas\"\n}"
+            },
+            "url": "{{baseUrl}}/categorias"
+          },
           "event": [
             {
               "listen": "test",
@@ -26,28 +65,36 @@
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "Listar categorías (200)",
           "request": {
-            "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sagas fantásticas\"\n}" },
+            "method": "GET",
             "url": "{{baseUrl}}/categorias"
           }
         },
         {
-          "name": "Listar categorías (200)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/categorias" }
-        },
-        {
           "name": "Ver categoría (200)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/{{categoriaId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}"
+          }
         },
         {
           "name": "Actualizar categoría (200)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Sagas de fantasía\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sagas de fantasía\"\n}"
+            },
             "url": "{{baseUrl}}/categorias/{{categoriaId}}"
           }
         }
@@ -58,6 +105,20 @@
       "item": [
         {
           "name": "Crear producto (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Harry descubre que es mago y entra a Hogwarts.\",\n  \"precio\": 18500,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 10\n}"
+            },
+            "url": "{{baseUrl}}/productos"
+          },
           "event": [
             {
               "listen": "test",
@@ -69,42 +130,68 @@
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "Crear segundo producto (201)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Harry descubre que es mago y entra a Hogwarts.\",\n  \"precio\": 18500,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 10\n}"
+              "raw": "{\n  \"nombre\": \"emma\",\n  \"descripcion\": \"Una joven casamentera en la Inglaterra rural.\",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 3\n}"
             },
             "url": "{{baseUrl}}/productos"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('producto2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Listar productos (200)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/productos" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/productos"
+          }
         },
         {
           "name": "Buscar por nombre (200)",
           "request": {
             "method": "GET",
-            "url": {
-              "raw": "{{baseUrl}}/productos/buscar?nombre=potter",
-              "host": ["{{baseUrl}}"],
-              "path": ["productos", "buscar"],
-              "query": [{ "key": "nombre", "value": "potter" }]
-            }
+            "url": "{{baseUrl}}/productos/buscar?nombre=potter"
           }
         },
         {
           "name": "Ver detalle (200)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/productos/{{productoId}}" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
         },
         {
           "name": "Actualizar producto (200)",
           "request": {
             "method": "PUT",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"nombre\": \"harry potter y la piedra filosofal\",\n  \"descripcion\": \"Primer libro de la saga.\",\n  \"precio\": 19000,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 8\n}"
@@ -115,22 +202,226 @@
       ]
     },
     {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Crear usuario (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lectora de prueba\",\n  \"email\": \"lectora@mail.com\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('usuarioId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar usuarios (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "Ver usuario (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        {
+          "name": "Crear pedido (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 2\n    },\n    {\n      \"productoId\": {{producto2Id}},\n      \"cantidad\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pedidoId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ver pedido (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}"
+          }
+        },
+        {
+          "name": "Listar pedidos (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Historial del usuario (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}/pedidos"
+          }
+        },
+        {
+          "name": "Confirmar pedido (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"confirmado\"\n}"
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        {
+          "name": "Enviar pedido (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"enviado\"\n}"
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        {
+          "name": "Crear pedido para cancelar (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pedido2Id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar pedido: devuelve el stock (200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"cancelado\"\n}"
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedido2Id}}/estado"
+          }
+        },
+        {
+          "name": "Ver stock después de cancelar (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        }
+      ]
+    },
+    {
       "name": "Errores",
       "item": [
         {
           "name": "Producto inexistente (404)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/productos/999" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/productos/999"
+          }
         },
         {
           "name": "ID que no es número (400)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/productos/abc" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/productos/abc"
+          }
         },
         {
           "name": "Precio negativo (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": -5,\n  \"categoriaId\": {{categoriaId}},\n  \"stock\": 3\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"emma\",\n  \"descripcion\": \"\",\n  \"precio\": -5,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 3\n}"
+            },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -138,8 +429,16 @@
           "name": "Nombre vacío (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"   \",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"stock\": 3\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"   \",\n  \"descripcion\": \"\",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": 3\n}"
+            },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -147,8 +446,16 @@
           "name": "Stock negativo (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"stock\": -1\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"emma\",\n  \"descripcion\": \"\",\n  \"precio\": 15000,\n  \"categoriaId\": {{categoriaId}},\n  \"imagenUrl\": \"\",\n  \"stock\": -1\n}"
+            },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -156,8 +463,16 @@
           "name": "Producto sin categoría (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"stock\": 3\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"stock\": 3\n}"
+            },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -165,8 +480,16 @@
           "name": "Producto con categoría inexistente (404)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"categoriaId\": 999,\n  \"stock\": 3\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000,\n  \"categoriaId\": 999,\n  \"stock\": 3\n}"
+            },
             "url": "{{baseUrl}}/productos"
           }
         },
@@ -174,21 +497,40 @@
           "name": "JSON mal escrito (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000\n" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Emma\",\n  \"precio\": 15000\n"
+            },
             "url": "{{baseUrl}}/productos"
           }
         },
         {
           "name": "Categoría inexistente (404)",
-          "request": { "method": "GET", "url": "{{baseUrl}}/categorias/999" }
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/categorias/999"
+          }
         },
         {
           "name": "Categoría con nombre vacío (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\"\n}"
+            },
             "url": "{{baseUrl}}/categorias"
           }
         },
@@ -196,27 +538,230 @@
           "name": "Categoría con nombre repetido (400)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"SAGAS DE FANTASÍA\"\n}" },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"SAGAS DE FANTASÍA\"\n}"
+            },
             "url": "{{baseUrl}}/categorias"
           }
         },
         {
           "name": "Eliminar categoría con productos (400)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/categorias/{{categoriaId}}" }
-        }
-      ]
-    },
-    {
-      "name": "Bajas",
-      "item": [
-        {
-          "name": "Eliminar producto (204)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/productos/{{productoId}}" }
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}"
+          }
         },
         {
-          "name": "Eliminar categoría (204)",
-          "request": { "method": "DELETE", "url": "{{baseUrl}}/categorias/{{categoriaId}}" }
+          "name": "Eliminar producto que figura en pedidos (400)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Usuario inexistente (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/999"
+          }
+        },
+        {
+          "name": "Usuario con email repetido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Otra\",\n  \"email\": \"LECTORA@mail.com\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "Usuario con email inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Otra\",\n  \"email\": \"no-es-un-email\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios"
+          }
+        },
+        {
+          "name": "Pedido sin stock suficiente (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": [\n    {\n      \"productoId\": {{producto2Id}},\n      \"cantidad\": 100\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Pedido que falla en la segunda línea (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 1\n    },\n    {\n      \"productoId\": {{producto2Id}},\n      \"cantidad\": 100\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Ver stock: el pedido fallido no descontó nada (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/productos/{{productoId}}"
+          }
+        },
+        {
+          "name": "Pedido de usuario inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 999,\n  \"itemsPedido\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Pedido con producto inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": [\n    {\n      \"productoId\": 999,\n      \"cantidad\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Pedido sin productos (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": []\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Pedido con cantidad 0 (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": {{usuarioId}},\n  \"itemsPedido\": [\n    {\n      \"productoId\": {{productoId}},\n      \"cantidad\": 0\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Pedido inexistente (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/pedidos/999"
+          }
+        },
+        {
+          "name": "Historial de usuario inexistente (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/usuarios/999/pedidos"
+          }
+        },
+        {
+          "name": "Estado que no existe (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"perdido\"\n}"
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        {
+          "name": "Cambiar estado de un pedido cancelado (400)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"enviado\"\n}"
+            },
+            "url": "{{baseUrl}}/pedidos/{{pedido2Id}}/estado"
+          }
         }
       ]
     }
